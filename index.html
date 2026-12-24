@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1457b8">
+<title>Kirana Info Bencana</title>
+<style>
+:root{--bg:#eef5ff;--card:#fff;--tx:#14233b;--mu:#52627c;--line:#d5e2f5;--blue:#1457b8;--red:#c62828;--or:#ffb020;--green:#1b7f4b;--pink:#ff7eb3}
+.dark{--bg:#0f1829;--card:#1a2740;--tx:#eef4ff;--mu:#aebbd3;--line:#2d3f60}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:4px solid var(--or)}
+header b{flex:1;line-height:1.2}
+main{max-width:640px;margin:auto;padding:14px 14px 100px;animation:m .25s}
+@keyframes m{from{opacity:0}}
+@keyframes f{50%{transform:translateY(-6px)}}
+h1{font-size:1.4rem;line-height:1.3;margin:4px 0 10px}h2{font-size:1.1rem;margin:18px 0 8px}h3{font-size:1rem;margin:0 0 4px;color:var(--blue)}.dark h3{color:#8cc0ff}p{margin:4px 0}
+a{color:inherit}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:3px 0}
+header button{background:#fff3;min-width:44px}
+.red{background:var(--red)}.green{background:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.row{display:block;width:100%;text-align:left;text-decoration:none;color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid a{background:var(--card);border-bottom:4px solid var(--c);border-radius:14px;padding:10px 4px;text-align:center;text-decoration:none;font-size:.85rem;font-weight:600;line-height:1.3}
+.grid i{display:block;font-style:normal;font-size:1.9rem}
+.hero{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#ffe3ef,#dceaff);color:#14233b;border-radius:20px;padding:12px}
+.hero svg{width:105px;flex:none;animation:f 3s ease-in-out infinite}
+.warn{border-left:6px solid var(--red)}
+input[type=search],textarea{width:100%;font:inherit;padding:11px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--tx)}
+label.card{display:flex;gap:12px;align-items:center}input[type=checkbox]{width:24px;height:24px;accent-color:var(--green)}
+progress{width:100%;accent-color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;text-decoration:none;font-size:.75rem;padding:6px 0;color:var(--mu)}nav a span{display:block;font-size:1.3rem}nav a.on{color:var(--tx);font-weight:700;box-shadow:inset 0 3px var(--pink)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><button id="back" aria-label="Kembali">←</button><b>KIRANA INFO BENCANA</b><button id="mode" aria-label="Ganti mode gelap atau terang">🌓</button></header>
+<main id="app"><p>Memuat…</p><noscript>Aktifkan JavaScript. Darurat: hubungi 112.</noscript></main>
+<nav><a href="#home"><span>🏠</span>Beranda</a><a href="#bencana"><span>🌋</span>Bencana</a><a href="#darurat"><span>📞</span>Darurat</a><a href="#tas"><span>🎒</span>Tas Siaga</a><a href="#menu"><span>☰</span>Menu</a></nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), app=$("#app");
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem("kib_"+k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("kib_"+k,JSON.stringify(v))}catch(e){alert("Penyimpanan tidak tersedia di peramban ini.")}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MASKOT=`<svg viewBox="0 0 100 120" role="img" aria-label="Maskot Kirana berjilbab pink"><path d="M50 5C20 5 10 30 12 55c1 18-6 30-4 40h84c2-10-5-22-4-40C90 30 80 5 50 5z" fill="#ff7eb3"/><ellipse cx="50" cy="48" rx="28" ry="27" fill="#ffd9bd"/><path d="M22 44c6-30 50-30 56 0C62 30 38 30 22 44z" fill="#e85d97"/><circle cx="39" cy="50" r="5" fill="#2b2140"/><circle cx="61" cy="50" r="5" fill="#2b2140"/><circle cx="41" cy="48" r="1.8" fill="#fff"/><circle cx="63" cy="48" r="1.8" fill="#fff"/><circle cx="31" cy="60" r="4" fill="#ff9a9a"/><circle cx="69" cy="60" r="4" fill="#ff9a9a"/><path d="M43 61q7 8 14 0" stroke="#a0344c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M28 74q22 16 44 0l10 42H18z" fill="#1457b8"/><path d="M30 72q20 20 40 0l-20 30z" fill="#ff9cc6"/></svg>`;
+// ikon|nama|penjelasan|penyebab|tanda|dampak|daerah berisiko|mitigasi|persiapan|saat kejadian|setelah
+const B=`🌍|Gempa bumi|Guncangan tanah akibat pelepasan energi dari dalam bumi.|Pergerakan lempeng, sesar aktif, aktivitas vulkanik.|Belum dapat diprediksi waktunya. Siapkan diri kapan saja.|Bangunan runtuh, korban tertimpa, longsor, kebakaran.|Dekat sesar aktif dan zona subduksi.|Bangunan tahan gempa; ikat lemari ke dinding.|Kenali tempat berlindung dan jalur keluar; latih keluarga.|Merunduk, lindungi kepala di bawah meja kokoh, berpegangan. Jangan pakai lift. Di luar, jauhi gedung dan tiang.|Waspada gempa susulan, periksa luka dan kebocoran gas, jangan masuk bangunan retak.
+🌊|Tsunami|Gelombang laut besar yang datang berturut-turut.|Gempa bawah laut, longsor laut, letusan gunung.|Gempa kuat atau lama, laut surut tiba-tiba, gemuruh dari laut. Tanda ini tidak selalu muncul.|Banjir pesisir, bangunan hanyut, korban jiwa.|Pantai rendah dan muara sungai.|Jaga mangrove; kenali jalur evakuasi resmi.|Hafalkan rute ke tempat tinggi.|Jika gempa kuat atau lama di pantai, segera ke tempat tinggi tanpa menunggu sirene. Jangan menonton ombak.|Tunggu pernyataan aman resmi; gelombang susulan bisa lebih besar.
+🌧️|Banjir|Air menggenangi daratan yang biasanya kering.|Hujan lebat, sungai meluap, drainase tersumbat, rob.|Hujan lama, air sungai naik dan keruh, peringatan resmi.|Penyakit, sengatan listrik, rumah rusak.|Bantaran sungai, dataran rendah, pesisir.|Bersihkan saluran; jangan buang sampah ke sungai.|Simpan dokumen di tempat tinggi dan kedap air.|Matikan listrik bila aman, naik ke tempat tinggi. Jangan berjalan atau berkendara menerobos arus.|Jangan nyalakan listrik sebelum diperiksa; air minum harus aman; bersihkan lumpur dengan sepatu bot.
+⛰️|Tanah longsor|Massa tanah atau batu bergerak menuruni lereng.|Hujan lebat, lereng curam, penggundulan, gempa.|Retakan tanah, pohon atau tiang miring, mata air baru, gemuruh.|Rumah tertimbun, jalan putus.|Lereng dan kaki tebing.|Tanam vegetasi berakar kuat; jangan potong tebing sembarangan.|Amati lereng saat hujan dan tentukan rute menjauh.|Segera menjauh ke samping dari jalur longsor, jangan ke arah bawahnya.|Jangan mendekat, longsor susulan mungkin terjadi. Laporkan korban ke petugas.
+🌋|Gunung meletus|Keluarnya magma, abu, dan gas dari gunung api.|Tekanan magma dan gas di dalam bumi.|Gempa vulkanik dan perubahan aktivitas yang dipantau PVMBG.|Awan panas, abu, lahar, gangguan napas.|Kawasan rawan bencana dan sungai berhulu di gunung.|Patuhi radius bahaya PVMBG.|Siapkan masker, kacamata, dan rencana mengungsi.|Ikuti perintah evakuasi, jauhi lembah dan sungai, pakai masker.|Waspada lahar saat hujan; bersihkan abu di atap dengan hati-hati.
+🌪️|Angin puting beliung|Pusaran angin kencang berdurasi singkat.|Awan cumulonimbus dan udara tidak stabil.|Awan gelap menjulang, udara gerah lalu angin dingin kencang.|Atap terbang, pohon tumbang.|Lahan terbuka dan bangunan ringan.|Perkuat atap; pangkas dahan rapuh.|Amankan benda yang mudah terbang.|Masuk bangunan kokoh, jauhi jendela. Di luar, berlindung di cekungan dan lindungi kepala.|Hindari kabel putus dan bangunan rusak.
+⛈️|Cuaca ekstrem|Hujan sangat lebat, petir, atau angin kencang.|Dinamika atmosfer dan pemanasan lokal.|Peringatan dini BMKG, awan gelap, petir.|Banjir, pohon tumbang, sambaran petir.|Seluruh wilayah, terutama terbuka dan pesisir.|Rawat atap dan pohon.|Cek prakiraan BMKG sebelum bepergian.|Berteduh di bangunan; jangan di bawah pohon atau di air saat petir.|Periksa kerusakan dan jauhi kabel jatuh.
+🔥|Kebakaran rumah|Api tak terkendali di hunian.|Korsleting, kompor, lilin, rokok.|Bau hangus, asap, alarm, percikan listrik.|Luka bakar, keracunan asap, kehilangan harta.|Permukiman padat dan instalasi listrik tua.|Jangan tumpuk stopkontak; sediakan APAR.|Siapkan dua jalan keluar.|Teriakkan peringatan, keluar merunduk di bawah asap, hubungi 113. Jangan pakai lift. Jika tercium gas, jangan sentuh saklar.|Jangan masuk kembali sebelum dinyatakan aman.
+🌲|Kebakaran hutan|Api meluas di hutan atau lahan.|Pembakaran lahan, puntung rokok, kemarau.|Asap, titik api, udara sangat kering.|Gangguan napas, kerusakan alam.|Gambut dan lahan kering.|Jangan membakar lahan.|Siapkan masker N95 atau KN95.|Menjauh dari arah api dan asap, ikuti petugas, lapor 112 atau 113.|Batasi aktivitas luar saat berasap; waspada bara.
+🏜️|Kekeringan|Pasokan air jauh di bawah kebutuhan dalam waktu lama.|Kemarau panjang, daerah resapan rusak.|Sumur dan sungai menyusut, hari tanpa hujan panjang.|Krisis air, gagal panen, penyakit.|Daerah tadah hujan dan minim sumber air.|Tampung air hujan; buat resapan.|Simpan cadangan air tertutup.|Hemat air, utamakan minum dan kebersihan.|Pulihkan sumber air dan periksa mutunya.
+🌡️|Gelombang panas|Suhu jauh di atas normal selama beberapa hari. Panas harian di Indonesia belum tentu gelombang panas.|Tekanan tinggi yang menetap.|Peringatan resmi dan suhu tinggi beruntun.|Dehidrasi dan sengatan panas.|Kota padat; lansia, bayi, pekerja luar.|Perbanyak pohon dan ventilasi.|Sediakan air minum.|Cari tempat teduh, minum cukup. Bingung atau pingsan karena panas: hubungi 119 atau 112 dan dinginkan tubuh.|Pantau kelompok rentan.
+🚑|Kecelakaan dan keadaan darurat|Kejadian mendadak yang mengancam jiwa.|Lalu lintas, jatuh, tenggelam, listrik, dan lainnya.|Perilaku berisiko dan kondisi tidak aman.|Cedera hingga kematian.|Jalan, rumah, tempat kerja, perairan.|Pakai helm dan sabuk; ikuti aturan.|Simpan nomor darurat dan kotak P3K.|Pastikan diri aman, hubungi 112, jangan pindahkan korban kecuali ada bahaya.|Berikan keterangan kepada petugas.`.split("\n").map(x=>x.split("|"));
+// judul|isi
+const A=`Menyusun rencana darurat keluarga|Tentukan dua titik kumpul (dekat rumah dan luar lingkungan), satu kontak keluarga di luar daerah, serta tugas tiap anggota. Latih setiap enam bulan.
+Mengenali risiko di sekitar rumah|Tanyakan peta risiko ke BPBD. Perhatikan sungai, lereng, pantai, instalasi listrik, dan benda berat yang bisa jatuh.
+Menyiapkan anak menghadapi bencana|Jelaskan dengan bahasa sederhana dan latihan berupa permainan. Ajari nama lengkap, nama orang tua, dan cara meminta tolong.
+Melindungi lansia dan difabel|Siapkan obat, alat bantu, daftar penyakit, serta pendamping yang ditunjuk untuk evakuasi.
+Mengamankan dokumen penting|Simpan salinan dalam kantong kedap air dan versi digital yang terlindung.
+Menyaring kabar bohong|Periksa sumber pada BMKG, BNPB, PVMBG, atau BPBD sebelum meneruskan pesan.
+Mengurangi risiko dari lingkungan|Ikut kerja bakti saluran, tanam pohon, kelola sampah, dan laporkan retakan lereng atau tanggul.
+Menjaga kesehatan di pengungsian|Cuci tangan, minum air aman, jaga kebersihan makanan, dan segera lapor petugas bila demam atau diare.
+Memulihkan perasaan setelah bencana|Takut dan sulit tidur bisa terjadi. Bercerita pada orang tepercaya, jalani rutinitas, dan cari tenaga profesional bila berlanjut atau terasa berat.
+Cerita latihan: malam ketika listrik padam (ilustrasi)|Keluarga Sari, tokoh rekaan, mendapati senternya mati saat banjir datang. Pelajarannya: periksa baterai dan tas siaga setiap bulan.
+Cerita latihan: gempa di sekolah (ilustrasi)|Dina, tokoh rekaan, ingin berlari keluar. Ia ingat latihan, berlindung di bawah meja, lalu keluar tertib setelah guncangan berhenti.`.split("\n").map(x=>x.split("|"));
+const P=`🩹|Luka ringan|Cuci tangan, tekan luka dengan kain bersih sampai darah berhenti, bilas dengan air mengalir, tutup dengan perban.|Jangan oleskan tanah, kopi, atau pasta gigi. Luka dalam, kotor, atau terus berdarah perlu dokter.
+♨️|Luka bakar|Jauhkan sumber panas, aliri air sejuk 20 menit, lepas perhiasan yang tidak menempel, tutup longgar.|Jangan pakai es, mentega, atau pasta gigi; jangan pecahkan lepuh. Luka luas, di wajah, atau akibat listrik: segera ke medis.
+👃|Mimisan|Duduk tegak, condong ke depan, pencet bagian lunak hidung 10–15 menit, bernapas lewat mulut.|Jangan mendongak atau menyumbat dalam. Lebih dari 20 menit atau setelah benturan kepala: cari bantuan.
+😵|Pingsan|Cek respons dan napas. Jika bernapas dan tak cedera, baringkan dan naikkan kaki. Jika tidak bernapas normal, panggil 119/112 dan lakukan RJP sesuai pelatihan atau arahan operator.|Jangan beri minum saat belum sadar penuh.
+🦴|Dugaan patah tulang|Tahan bagian cedera pada posisi ditemukan, sangga atau bidai tanpa memaksa, kompres dingin berlapis kain.|Jangan meluruskan atau mengurut.
+🧑‍🤝‍🧑|Evakuasi korban|Pastikan lokasi aman. Pindahkan hanya bila ada bahaya langsung, jaga kepala dan leher searah badan, minta bantuan orang lain.|Jangan menyeret atau mengangkat korban cedera leher atau punggung sembarangan.
+📞|Meminta bantuan medis|Hubungi 119 atau 112. Sebutkan lokasi, kejadian, jumlah dan kondisi korban. Ikuti arahan operator.|Jangan menutup telepon sebelum diminta.`.split("\n").map(x=>x.split("|"));
+const E=[["🧭 Jalur evakuasi","Ikuti rambu resmi. Pilih rute yang menjauhi bahaya dan siapkan rute cadangan bersama warga."],["🟩 Titik kumpul","Area aman yang ditetapkan untuk berkumpul dan mendata orang. Jangan kembali sebelum diizinkan."],["⛺ Tempat pengungsian","Lokasi ditentukan petugas. Tanyakan ke BPBD, desa, atau kelurahan."],["🚸 Membaca rambu","Rambu evakuasi umumnya berlatar hijau dengan gambar orang berlari atau berkumpul; panah menunjukkan arah. Rambu kuning biasanya menandai kawasan bahaya."],["👨‍👩‍👧 Persiapan keluarga","Sepakati titik temu, bawa tas siaga, dahulukan anak, lansia, ibu hamil, dan difabel."]];
+const T="Air minum|Makanan tahan lama|Obat-obatan pribadi|Kotak P3K|Senter|Baterai cadangan|Power bank|Radio|Peluit|Masker|Pakaian ganti|Dokumen penting|Uang tunai|Perlengkapan bayi (jika diperlukan)".split("|");
+const N=[["112","Layanan darurat terpadu (wilayah yang mendukung)"],["110","Kepolisian"],["113","Pemadam Kebakaran"],["115","Basarnas (pencarian dan pertolongan)"],["119","Layanan darurat medis"]];
+const S=[["BMKG (cuaca, gempa, tsunami)","https://www.bmkg.go.id/"],["BNPB (kebencanaan)","https://www.bnpb.go.id/"],["PVMBG (gunung api, longsor)","https://vsi.esdm.go.id/"],["Basarnas","https://www.basarnas.go.id/"]];
+// pertanyaan|jawaban benar|salah|salah|salah|pembahasan
+const Q={Mudah:`Saat gempa di dalam ruangan, apa yang dilakukan?|Merunduk, berlindung, berpegangan|Naik lift|Berdiri dekat jendela|Berlari sambil mendorong|Lindungi kepala sampai guncangan berhenti.
+Nomor pemadam kebakaran?|113|110|115|123|113 untuk pemadam; 112 di wilayah yang mendukung.
+Benda untuk memberi isyarat minta tolong?|Peluit|Bantal|Sendok plastik|Buku tulis|Peluit terdengar jauh dan hemat tenaga.
+Saat rumah berasap, bergeraklah dengan cara?|Merunduk rendah|Melompat|Berdiri tegak|Bersembunyi di lemari|Udara dekat lantai lebih bersih.`,
+Sedang:`Di pantai terasa gempa kuat dan lama. Tindakan terbaik?|Segera ke tempat tinggi|Menunggu sirene|Melihat laut|Tidur kembali|Jangan menunggu peringatan.
+Penanganan awal luka bakar?|Air sejuk mengalir 20 menit|Oles pasta gigi|Tempel es|Pecahkan lepuh|Air mengalir mengurangi kerusakan jaringan.
+Tanda potensi longsor?|Retakan tanah dan pohon miring|Langit cerah|Udara sejuk|Rumput tumbuh|Segera menjauh dan laporkan.
+Lembaga pemantau gunung api?|PVMBG|PLN|Bank Indonesia|BPOM|Ikuti status dan radius bahaya dari PVMBG.`,
+Sulit:`Posisi saat mimisan?|Duduk condong ke depan|Mendongak|Telentang|Kepala di antara lutut sambil berdiri|Mencegah darah tertelan atau tersedak.
+Korban dicurigai cedera leher di tempat aman. Anda?|Jaga tetap diam dan panggil bantuan|Dudukkan segera|Pijat lehernya|Gendong ke rumah|Gerakan dapat memperparah cedera.
+Arah menyelamatkan diri dari longsoran?|Menyamping dari jalur longsor|Lurus ke bawah|Mendekati tebing|Masuk parit di bawah lereng|Keluar dari lintasan material.
+Mengapa tidak langsung pulang setelah gelombang tsunami pertama?|Gelombang susulan bisa lebih besar|Jalan pasti licin saja|Menunggu siang|Agar tidak lelah|Tunggu pernyataan aman resmi.`};
+// tambahan artikel
+A.push(...`Belajar dari tsunami Aceh 2004|Tsunami 26 Desember 2004 menimbulkan korban sangat besar. Pelajaran pentingnya: gempa kuat atau lama di pantai adalah alasan untuk segera ke tempat tinggi.
+Smong, kearifan dari Simeulue|Masyarakat Simeulue mewariskan cerita smong: jika gempa besar lalu laut surut, lari ke bukit. Pengetahuan turun-temurun ini membantu banyak warga selamat pada 2004.
+Pelajaran dari gempa Yogyakarta 2006|Banyak korban terkait rumah yang runtuh. Perhatikan mutu struktur, sambungan, dan atap. Mintalah tenaga ahli memeriksa bangunan.
+Mencegah korsleting di rumah|Ganti kabel terkelupas, hindari stopkontak bertumpuk, cabut pemanas dan setrika setelah dipakai, gunakan instalatir resmi.
+Aman memakai kompor gas|Periksa selang dan regulator. Jika tercium gas, jangan menyalakan api atau menyentuh saklar, buka pintu dan jendela, lalu keluar.
+Bahaya genset di dalam rumah|Asap genset mengandung karbon monoksida yang tidak berbau dan mematikan. Jangan nyalakan di dalam rumah atau garasi.
+Melindungi pernapasan dari abu dan asap|Tetap di dalam ruangan, tutup celah, dan gunakan masker N95 atau KN95 saat harus keluar.
+Menjaga hewan peliharaan|Siapkan kandang, pakan, air, dan identitas. Jangan mempertaruhkan nyawa untuk kembali ke zona bahaya.
+Kesiapsiagaan di sekolah dan kantor|Ketahui pintu keluar, titik kumpul, petugas penanggung jawab, dan ikuti simulasi dengan serius.
+Menyiapkan komunikasi saat darurat|Tulis nomor penting di kertas, hemat baterai, dan utamakan pesan singkat saat jaringan padat.
+Cerita latihan: air naik di malam hari (ilustrasi)|Keluarga Budi, tokoh rekaan, sudah sepakat soal tugas. Saat peringatan datang, mereka membawa tas siaga dan pergi sebelum jalan tergenang.`.split("\n").map(x=>x.split("|")));
+Q.Mudah+=`
+Air minum di tas siaga sebaiknya?|Diperiksa dan diganti berkala|Disimpan tanpa batas|Diisi air hujan mentah|Dibiarkan terbuka|Persediaan harus tetap layak minum.
+Saat banjir berarus, kita sebaiknya?|Tidak menerobos arus|Berenang untuk bermain|Mengendarai motor cepat|Berdiri di selokan|Arus dapat menyeret orang dan kendaraan.
+Saat petir, hindari?|Berteduh di bawah pohon|Masuk rumah|Menunda berenang|Menunggu di gedung|Pohon tinggi mudah tersambar.`;
+Q.Sedang+=`
+Tercium gas bocor. Tindakan aman?|Jangan sentuh saklar, buka ventilasi, keluar|Nyalakan lampu|Cek dengan korek|Nyalakan kipas listrik|Percikan dapat memicu ledakan.
+Asap genset mengandung gas?|Karbon monoksida|Oksigen murni|Helium|Neon|Gunakan genset hanya di luar, jauh dari bukaan.
+Setelah gempa, rumah retak parah. Anda?|Tetap di luar dan minta diperiksa|Segera tidur di dalam|Mengecat retakan|Naik ke atap|Gempa susulan dapat merobohkannya.`;
+Q.Sulit+=`
+Korban tidak respons dan tidak bernapas normal. Pertama?|Panggil bantuan dan mulai RJP sesuai arahan|Beri minum|Tunggu sadar|Dudukkan korban|Waktu sangat menentukan.
+Orang tersetrum masih menyentuh kabel. Anda?|Putus sumber listrik dari tempat aman|Tarik dengan tangan|Siram air|Dorong dengan besi|Penolong jangan ikut menjadi korban.
+Laut surut mendadak setelah gempa. Artinya?|Peringatan alam, segera naik|Saat memungut ikan|Laut sudah aman|Hanya pasang biasa|Tsunami dapat segera datang.`;
+// rincian tambahan per bencana: sebelum~saat~setelah
+`Geser barang berat ke rak bawah.~Di tempat tidur, tetap di sana dan lindungi kepala dengan bantal.~Periksa kompor dan listrik sebelum dipakai.
+Cari tahu lokasi tinggi terdekat.~Utamakan jalan kaki bila macet; jangan kembali mengambil barang.~Jauhi puing dan genangan.
+Pantau tinggi air dan peringatan.~Bawa anak dan lansia mengungsi lebih awal.~Buang makanan yang terkena air banjir.
+Buat saluran air lereng dengan arahan ahli.~Beri tahu tetangga sambil menjauh.~Tunggu petugas menyatakan lereng aman.
+Siapkan penutup penampung air.~Lepas lensa kontak saat hujan abu.~Siram ringan abu sebelum disapu.
+Simpan barang lepas di halaman.~Bila berkendara, cari bangunan kokoh.~Foto kerusakan dari tempat aman.
+Bersihkan talang.~Tunda perjalanan dan kegiatan di air.~Waspada genangan beraliran listrik.
+Belajar memakai APAR.~Padamkan hanya api kecil jika jalan keluar aman; jangan siram api minyak atau listrik dengan air.~Minta pemeriksaan instalasi.
+Bersihkan bahan kering di sekitar rumah.~Tutup hidung dengan masker dan jangan memadamkan api besar sendiri.~Periksa kesehatan bila sesak.
+Perbaiki keran bocor.~Pakai ulang air bilasan untuk menyiram.~Bersihkan penampungan.
+Kenali gejala sengatan panas.~Jangan tinggalkan anak atau hewan di mobil.~Cukupi cairan.
+Ikuti pelatihan P3K.~Pasang tanda bahaya bila aman.~Cari dukungan bila trauma.`.split("\n").forEach((r,i)=>r.split("~").forEach((t,j)=>B[i][8+j]+=" "+t));
+// gambar langkah
+const G={0:"⬇️ Merunduk|🛡️ Berlindung|✊ Berpegangan",1:"🌍 Gempa kuat|🏃 Segera lari|⛰️ Tempat tinggi",2:"🔌 Matikan bila aman|🎒 Bawa tas|⬆️ Naik",7:"📢 Teriak|🧎 Merunduk|🚪 Keluar"};
+const gambar=i=>G[i]?`<div class="grid">${G[i].split("|").map(x=>{const k=x.indexOf(" ");return `<div class="card" style="text-align:center"><span style="font-size:2.2rem">${x.slice(0,k)}</span><p>${x.slice(k+1)}</p></div>`}).join("")}</div>`:"";
+let fav=load("fav",[]),hist=load("hist",[]),bag=load("bag",[]),quiz=null;
+const card=(h,b)=>`<div class="card"><h3>${h}</h3><p>${b}</p></div>`;
+const link=(href,t)=>`<a class="card row" href="#${href}">${t}</a>`;
+const grid=()=>`<div class="grid">${B.map((b,i)=>`<a href="#b/${i}" style="--c:var(--${["red","blue","green","or"][i%4]})"><i>${b[0]}</i>${b[1]}</a>`).join("")}</div>`;
+const alist=ids=>ids.map(i=>A[i]?link("a/"+i,`📰 ${A[i][0]}`):"").join("")||"<p>Belum ada artikel.</p>";
+const note=`<div class="card warn">Informasi ini bersifat edukasi, bukan peringatan darurat. Utamakan keselamatan jiwa dan ikuti petugas serta pemerintah daerah.</div>`;
+const V={
+home:()=>`<div class="hero">${MASKOT}<div><h1>Halo, aku Kirana!</h1><p>Yuk siap siaga bersama keluarga.</p></div></div>
+<div class="card warn"><b>Dalam bahaya?</b> Selamatkan diri dulu, lalu hubungi bantuan.<br><a class="btn red" href="tel:112">📞 Telepon 112</a></div>
+<h2>Kategori bencana</h2>${grid()}<h2>Artikel terbaru</h2>${alist([A.length-1,0,A.length-11])}<h2>Tips keselamatan</h2>${card("Cek bulanan","Periksa tas siaga, baterai, makanan, dan tanggal kedaluwarsa obat.")}${note}`,
+bencana:()=>`<h1>Jenis-jenis bencana</h1>${grid()}`,
+b:i=>{const b=B[i];if(!b)return V.bencana();return `<h1>${b[0]} ${b[1]}</h1>`+gambar(+i)+["Penjelasan","Penyebab","Tanda dan peringatan dini","Dampak","Daerah berisiko","Mengurangi risiko"].map((h,j)=>card(h,b[j+2])).join("")+card("Langkah penyelamatan",b[9])+card("Setelah bencana",b[10])+note},
+panduan:p=>{p=+p||0;return `<h1>Panduan keselamatan</h1><p>${["Sebelum","Saat","Setelah"].map((t,j)=>`<a class="btn ${j==p?"green":""}" href="#panduan/${j}">${t}</a>`).join(" ")}</p>`+B.map(b=>card(b[0]+" "+b[1],b[8+p])).join("")},
+tas:()=>`<h1>🎒 Tas siaga bencana</h1><p>${bag.length} dari ${T.length} siap</p><progress max="${T.length}" value="${bag.length}"></progress>${T.map((t,i)=>`<label class="card"><input type="checkbox" data-bag="${i}" ${bag.includes(i)?"checked":""}>${t}</label>`).join("")}<button class="red" data-act="reset">Kosongkan checklist</button>`,
+p3k:()=>`<h1>Pertolongan pertama</h1><div class="card warn">Pertolongan pertama bukan pengganti tenaga medis. Pastikan lokasi aman dulu.<br><a class="btn red" href="tel:119">📞 119</a></div>`+P.map(p=>card(p[0]+" "+p[1],`✅ ${p[2]}</p><p>⛔ ${p[3]}`)).join(""),
+evakuasi:()=>`<h1>Peta dan evakuasi</h1>${E.map(e=>card(e[0],e[1])).join("")}<div class="card warn">Aplikasi ini tidak memuat peta atau rute lokasi. Minta jalur evakuasi dan titik kumpul resmi kepada BPBD setempat.</div>`,
+darurat:()=>`<h1>Nomor darurat Indonesia</h1>${N.map(n=>`<div class="card"><h3>${n[1]}</h3><a class="btn red" href="tel:${n[0]}">📞 ${n[0]}</a></div>`).join("")}<p>Ketersediaan dan cakupan layanan dapat berbeda menurut wilayah. Catat juga nomor BPBD, puskesmas, dan pemadam setempat.</p>`,
+info:()=>`<h1>Informasi dan peringatan</h1><div class="card warn"><b>${navigator.onLine?"Perangkat terhubung internet.":"Anda sedang offline."}</b><p>Informasi langsung belum tersedia di aplikasi ini. Buka sumber resmi untuk peringatan terkini.</p></div>${S.map(s=>`<a class="card row" href="${s[1]}" target="_blank" rel="noopener">🔗 ${s[0]}</a>`).join("")}`,
+kuis:()=>{if(!quiz)return `<h1>Kuis kesiapsiagaan</h1>${Object.keys(Q).map(l=>`<button class="opt" data-level="${l}">Tingkat ${l.toLowerCase()} (${Q[l].split("\n").length} soal)</button>`).join("")}`;
+const q=quiz,x=q.list[q.i];if(!x){const n=Math.round(q.score/q.list.length*100);return `<h1>Nilai akhir: ${n}</h1><p>Benar ${q.score} dari ${q.list.length}. ${n>=75?"Hebat, tetap berlatih!":"Ayo baca panduan lalu coba lagi."}</p><button data-act="again">Pilih tingkat lagi</button>`}
+return `<p>Soal ${q.i+1} dari ${q.list.length}</p><h2>${x.t}</h2>${x.o.map((o,j)=>`<button class="opt" data-ans="${j}" ${q.pick!=null?"disabled":""}>${q.pick!=null?(o===x.c?"✅ ":j===q.pick?"❌ ":""):""}${o}</button>`).join("")}${q.pick!=null?card("Pembahasan",x.e)+`<button data-act="next">Lanjut</button>`:""}`},
+artikel:()=>`<h1>Artikel edukasi</h1><input type="search" id="cari" placeholder="Cari artikel, bencana, P3K…" aria-label="Cari"><div id="hasil">${alist(A.map((_,i)=>i))}</div>`,
+a:i=>{const a=A[i];if(!a)return V.artikel();i=+i;hist=[i,...hist.filter(x=>x!==i)].slice(0,10);save("hist",hist);return `<h1>${a[0]}</h1><div class="card"><p>${a[1]}</p></div><button data-fav="${i}">${fav.includes(i)?"★ Hapus favorit":"☆ Simpan favorit"}</button>`},
+favorit:()=>`<h1>Favorit dan catatan</h1><h2>Catatan pribadi</h2><textarea id="catatan" rows="6" placeholder="Contoh: titik kumpul keluarga…">${esc(load("note",""))}</textarea><p>Tersimpan otomatis di perangkat ini.</p><h2>Favorit</h2>${alist(fav)}<h2>Terakhir dibaca</h2>${alist(hist)}`,
+tentang:()=>`<div class="hero">${MASKOT}<div><h1>Kirana Info Bencana</h1><p>Pusat Informasi dan Edukasi Kesiapsiagaan Bencana</p></div></div>${card("Identitas","Creator: KIRANA CANTIK<br>Versi: 01<br>Platform: Android")}<button data-act="share">Bagikan aplikasi</button> <button class="green" data-act="wa">Bagikan via WhatsApp</button> <button data-act="saran">Saran dan kritik</button>${card("Sumber resmi",S.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[1]}</a>`).join("<br>"))}`,
+menu:()=>`<h1>Semua menu</h1>`+[["panduan","🧭 Panduan keselamatan"],["p3k","⛑️ Pertolongan pertama"],["evakuasi","🚸 Peta dan evakuasi"],["info","📡 Informasi dan peringatan"],["kuis","❓ Kuis"],["artikel","📚 Artikel dan pencarian"],["favorit","⭐ Favorit dan catatan"],["tentang","ℹ️ Tentang aplikasi"]].map(m=>link(...m)).join("")};
+function render(top){const [v,arg]=(location.hash.slice(1)||"home").split("/");app.innerHTML=(V[v]||V.home)(arg);
+document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+(v==="b"?"bencana":v)));if(top)scrollTo(0,0)}
+function cari(t){t=t.toLowerCase().trim();if(!t)return alist(A.map((_,i)=>i));const has=x=>x.join(" ").toLowerCase().includes(t);
+return [...A.map((a,i)=>has(a)?link("a/"+i,"📰 "+a[0]):""),...B.map((b,i)=>has(b)?link("b/"+i,b[0]+" "+b[1]):""),...P.map(p=>has(p)?link("p3k","⛑️ "+p[1]):"")].join("")||"<p>Tidak ditemukan. Coba kata lain.</p>"}
+addEventListener("hashchange",()=>render(true));addEventListener("online",()=>render());addEventListener("offline",()=>render());
+app.addEventListener("input",e=>{if(e.target.id==="cari")$("#hasil").innerHTML=cari(e.target.value);if(e.target.id==="catatan")save("note",e.target.value)});
+app.addEventListener("change",e=>{const i=e.target.dataset.bag;if(i===undefined)return;bag=e.target.checked?[...bag,+i]:bag.filter(x=>x!==+i);save("bag",bag);render()});
+app.addEventListener("click",e=>{const el=e.target.closest("button");if(!el)return;const d=el.dataset,url=location.href.split("#")[0],msg="Yuk siapkan keluarga dengan Kirana Info Bencana: "+url,wa=t=>window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");
+if(d.fav!==undefined){const i=+d.fav;fav=fav.includes(i)?fav.filter(x=>x!==i):[...fav,i];save("fav",fav)}
+else if(d.level){quiz={i:0,score:0,pick:null,list:Q[d.level].split("\n").map(r=>{const p=r.split("|");return{t:p[0],c:p[1],e:p[5],o:p.slice(1,5).sort(()=>Math.random()-.5)}})}}
+else if(d.ans!==undefined){quiz.pick=+d.ans;const x=quiz.list[quiz.i];if(x.o[quiz.pick]===x.c)quiz.score++}
+else if(d.act==="next"){quiz.i++;quiz.pick=null}
+else if(d.act==="again")quiz=null;
+else if(d.act==="reset"){if(!confirm("Kosongkan semua centang?"))return;bag=[];save("bag",bag)}
+else if(d.act==="wa"){wa(msg);return}
+else if(d.act==="saran"){const s=prompt("Tulis saran atau kritik. Pilih penerimanya di WhatsApp.");if(s)wa("Saran untuk Kirana Info Bencana: "+s);return}
+else if(d.act==="share"){if(navigator.share)navigator.share({title:"Kirana Info Bencana",url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>alert("Tautan disalin."),()=>prompt("Salin tautan:",url));else prompt("Salin tautan:",url);return}
+render()});
+$("#back").onclick=()=>{if(history.length>1&&location.hash&&location.hash!=="#home")history.back();else location.hash="home"};
+$("#mode").onclick=()=>save("dark",document.documentElement.classList.toggle("dark"));
+if(load("dark",false))document.documentElement.classList.add("dark");
+render();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
